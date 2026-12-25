@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import Security
 
 // fand — root daemon registered by the app through SMAppService.
 // Owns fan control: holds the user's settings, re-evaluates sensor curves, and is the
@@ -105,13 +106,29 @@ final class Service: NSObject, FanDaemonXPC, NSXPCListenerDelegate, @unchecked S
     }
 }
 
+/// Team ID in this executable's own signature, so whoever signs the app needs no source change.
+/// nil when unsigned or ad-hoc signed.
+func ownTeamID() -> String? {
+    var code: SecCode?, file: SecStaticCode?, info: CFDictionary?
+    guard SecCodeCopySelf([], &code) == errSecSuccess, let code,
+          SecCodeCopyStaticCode(code, [], &file) == errSecSuccess, let file,
+          SecCodeCopySigningInformation(file, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess,
+          let team = (info as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] as? String,
+          !team.isEmpty, team.utf8.allSatisfy({ (48...57).contains($0) || (65...90).contains($0) }) else { return nil }
+    return team
+}
+
 let service = Service()
 _ = Service.buildID
 service.controller.start()
 let listener = NSXPCListener(machServiceName: Ident.daemonLabel)
-// Only our own signed app may talk to the daemon.
+// Only the app signed by the same team as this daemon may talk to it; with no team, nobody may.
+guard let teamID = ownTeamID() else {
+    NSLog("fand: not signed with an Apple Development identity, refusing all connections")
+    dispatchMain()
+}
 listener.setConnectionCodeSigningRequirement(
-    "anchor apple generic and identifier \"\(Ident.appID)\" and certificate leaf[subject.OU] = \"\(Ident.teamID)\"")
+    "anchor apple generic and identifier \"\(Ident.appID)\" and certificate leaf[subject.OU] = \"\(teamID)\"")
 listener.delegate = service
 listener.resume()
 dispatchMain()

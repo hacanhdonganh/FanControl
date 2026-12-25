@@ -1,0 +1,13 @@
+FanControl - sign it yourself
+Needs: Apple Silicon Mac, macOS 27 or later, a (free) Apple ID and Xcode.
+
+1. Xcode > Settings > Accounts: add your Apple ID, then
+   Manage Certificates > + > Apple Development.
+2. In Terminal, type "bash " (with the space), drag install.sh into the window, press Return.
+   macOS may ask for your login password so codesign can use your certificate.
+3. Open FanControl from Applications and allow it in
+   System Settings > General > Login Items.
+
+The app is not notarized. The script signs a copy with your own certificate and
+removes the download quarantine mark from that copy only.
+No warranty: see LICENSE.

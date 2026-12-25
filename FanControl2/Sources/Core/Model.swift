@@ -62,7 +62,6 @@ public func fandBuildID(at path: String) -> String {
 }
 
 public enum Ident {
-    public static let teamID = "22URLK6S43"
     public static let appID = "local.fancontrol"
     public static let daemonLabel = "local.fancontrol.fand"
     public static let daemonPlist = "local.fancontrol.fand.plist"
