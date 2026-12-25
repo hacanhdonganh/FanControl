@@ -181,7 +181,6 @@ enum Theme {
         }
     }
 
-    /// Window process: no login item / daemon registration, just status and readings.
     /// Blocking full read, for a dialog that needs the sensor list before it can be built.
     func ensureTemps() {
         guard temps.isEmpty else { return }
@@ -189,6 +188,7 @@ enum Theme {
         allSensorNames = temps.map(\.name)
     }
 
+    /// Window process: no login item / daemon registration, just status and readings.
     func startWindowProcess() {
         daemon.refreshStatus()
         Sync.listen()

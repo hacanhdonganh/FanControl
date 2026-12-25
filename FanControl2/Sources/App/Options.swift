@@ -35,7 +35,6 @@ struct Prefs: Codable, Equatable {
     }
     func isHot(_ s: Sensor) -> Bool { guard let v = s.value, let l = limit(for: s) else { return false }; return v >= l }
 
-
     static func load() -> Prefs {
         UserDefaults.standard.data(forKey: "prefs").flatMap { try? JSONDecoder().decode(Prefs.self, from: $0) } ?? Prefs()
     }

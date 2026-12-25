@@ -178,17 +178,19 @@ final class PassThroughLabel: NSTextField {
     @objc private func keyChanged() { textColor = (window?.isKeyWindow ?? false) ? .labelColor : .tertiaryLabelColor }
 }
 
-/// macOS 27 left-aligns window titles; Macs Fan Control's is centred. Hide the system title and
-/// put a centred label in the title bar.
 /// Tall unified title bar (Chrome / Claude style): larger rounded corners, traffic lights inset from the edge.
 @MainActor func applyChrome(_ w: NSWindow) {
     w.toolbar = NSToolbar(identifier: "chrome")
     w.toolbarStyle = .unified
 }
 
+/// macOS 27 left-aligns window titles; Macs Fan Control's is centred. Hide the system title and
+/// put a centred label in the title bar.
+/// Safe to call again after the title changes: the previous label is replaced.
 @MainActor func centerTitle(_ w: NSWindow) {
     w.titleVisibility = .hidden
     guard let bar = w.standardWindowButton(.closeButton)?.superview else { return }
+    bar.subviews.filter { $0 is PassThroughLabel }.forEach { $0.removeFromSuperview() }
     let l = PassThroughLabel(labelWithString: w.title)
     l.font = .titleBarFont(ofSize: 13)
     pin(l, in: bar) { v, p in [v.centerXAnchor.constraint(equalTo: p.centerXAnchor), v.centerYAnchor.constraint(equalTo: p.centerYAnchor)] }

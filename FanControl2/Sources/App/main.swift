@@ -75,7 +75,7 @@ import AppKit
         return img
     }
 
-    /// Fan symbol followed by the two-line text image.
+    /// Bitmap copy of a template image, drawn once at the highest screen scale.
     static func rasterized(_ img: NSImage) -> NSImage {
         let scale = NSScreen.screens.map(\.backingScaleFactor).max() ?? 2
         guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(img.size.width * scale), pixelsHigh: Int(img.size.height * scale),
@@ -92,6 +92,7 @@ import AppKit
         return out
     }
 
+    /// Fan symbol followed by the two-line text image.
     static func withIcon(_ icon: NSImage, _ text: NSImage) -> NSImage {
         let img = NSImage(size: NSSize(width: 16 + 3 + text.size.width, height: 22), flipped: false) { _ in
             icon.draw(in: NSRect(x: 0, y: 3, width: 16, height: 16))

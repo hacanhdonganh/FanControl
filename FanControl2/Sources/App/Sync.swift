@@ -9,7 +9,7 @@ import AppKit
 
     private static let changed = Notification.Name("local.fancontrol.changed")
     private static let open = Notification.Name("local.fancontrol.open")
-    private static let me = "\(getpid())"
+    private nonisolated static let me = "\(getpid())"
 
     static func post() {
         DistributedNotificationCenter.default().postNotificationName(changed, object: me, userInfo: nil, deliverImmediately: true)
